@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E5B3C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>المركز الزراعي لوقاية النبات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body class="locked">
+<div id="auth">
+<div class="a-top"><div class="logo">🌱</div><h1 style="margin:4px 0;font-size:24px;font-weight:800">المركز الزراعي لوقاية النبات</h1><p style="margin:0;opacity:.92;font-size:14px">المغازي، وسط قطاع غزة</p></div>
+<div class="a-card"><div class="a-in">
+<div class="seg" role="tablist"><button type="button" role="tab" aria-selected="true" id="s-in">تسجيل الدخول</button><button type="button" role="tab" aria-selected="false" id="s-up">إنشاء حساب</button></div>
+<form id="form" novalidate>
+<div id="up-only" hidden>
+<label for="nm">الاسم الكامل</label><input class="f" id="nm" autocomplete="name">
+<label for="tw">البلدة أو المنطقة</label><input class="f" id="tw" placeholder="مثال: المغازي، دير البلح، الزوايدة">
+<label for="u-crop">المحصول الرئيسي</label><select id="u-crop"></select>
+</div>
+<label for="ph">رقم الجوال</label><input class="f" id="ph" type="tel" inputmode="numeric" maxlength="10" dir="ltr" placeholder="05XXXXXXXX" autocomplete="tel">
+<label for="pw">كلمة المرور</label><input class="f" id="pw" type="password" autocomplete="current-password" placeholder="6 أحرف أو أرقام على الأقل">
+<div id="up-only2" hidden><label for="pw2">تأكيد كلمة المرور</label><input class="f" id="pw2" type="password" autocomplete="new-password"></div>
+<p class="err" id="err" role="alert"></p>
+<button class="btn" id="go" type="submit">دخول</button>
+</form>
+<button class="btn sec" id="guest" type="button" style="margin-top:10px">تصفّح الدليل والمنتجات بدون حساب</button>
+<div class="a-foot">
+<p style="margin:0">📍 المركز الزراعي لوقاية النبات، المغازي، وسط قطاع غزة</p>
+<p style="margin:4px 0 0">👨‍🔬 بإشراف المهندس إيهاب إسماعيل طه</p>
+<p style="margin:4px 0 0">📞 <a href="tel:0567172500" dir="ltr">0567172500</a></p>
+</div>
+</div></div>
+</div>
+<header><div class="hbar"><h1>🌱 المركز الزراعي لوقاية النبات</h1><button class="out" id="out" type="button">خروج</button></div><p id="hello">دليل المزارع في قطاع غزة: تعرّف على المشكلة واعرف الحل</p></header>
+<main class="wrap">
+
+<section id="t-pests">
+<input id="q" class="search" type="search" placeholder="ابحث: مثلاً بقع صفراء، ذبابة بيضاء، طماطم…" aria-label="بحث">
+<div class="chips" id="chips" role="group" aria-label="تصفية حسب المحصول"></div>
+<div id="list"></div>
+<p class="note">الأسماء والعلاجات إرشادية. عند الشك أرسل صورة أو عيّنة للمرشد الزراعي قبل استخدام أي مبيد.</p>
+</section>
+
+<section id="t-cal" hidden>
+<h2>تقويم الزراعة والخدمة</h2>
+<p class="note">المواعيد تقريبية وتختلف حسب الصنف والبيت البلاستيكي والطقس. استشر المرشد في منطقتك.</p>
+<div class="scroll"><table><thead><tr><th>المحصول</th><th>الزراعة</th><th>الحصاد / الخدمة</th></tr></thead><tbody id="cal"></tbody></table></div>
+</section>
+
+<section id="t-safe" hidden>
+<h2>الاستخدام الآمن للمبيدات</h2>
+<div class="card"><b>قبل الرش</b><ul>
+<li>اقرأ الملصق كاملاً: المحصول المسموح، التركيز، وفترة التحريم قبل القطاف. لا تعتمد على الذاكرة أو على كلام الآخرين.</li>
+<li>لا تستخدم مبيداً بلا ملصق أو منتهي الصلاحية أو مجهول المصدر.</li>
+<li>تأكد أن الآفة مشخّصة فعلاً، فالرش الخاطئ يضيّع المال ويقوّي مقاومة الآفة.</li></ul></div>
+<div class="card"><b>أثناء الرش</b><ul>
+<li>ارتدِ قفازات وكمامة ونظارة وملابس طويلة.</li>
+<li>رشّ صباحاً باكراً أو عند الغروب، وليس في الحر الشديد أو مع الريح.</li>
+<li>لا تأكل ولا تشرب ولا تدخّن أثناء العمل.</li>
+<li>لا تخلط مبيدين إلا إذا ذُكر ذلك على الملصق.</li>
+<li>ابتعد عن خلايا النحل ولا ترشّ والأزهار مفتوحة.</li></ul></div>
+<div class="card"><b>بعد الرش</b><ul>
+<li>اغسل يديك ووجهك واستحم وبدّل ملابسك، واغسلها وحدها.</li>
+<li>لا تعيد استخدام العبوات الفارغة للماء أو الطعام، واثقبها وتخلّص منها بعيداً عن الماء والأطفال.</li>
+<li>التزم بفترة التحريم قبل القطف والبيع.</li>
+<li>خزّن المبيدات في مكان مقفل وبعيد عن الأطفال والغذاء.</li></ul></div>
+<div class="card" style="border-color:var(--red)"><b>عند التسمم</b><ul>
+<li>أبعد المصاب عن مكان الرش، وانزع ملابسه، واغسل جلده بالماء والصابون وعينيه بالماء الجاري.</li>
+<li>اطلب المساعدة الطبية فوراً وخذ معك عبوة المبيد أو صورة الملصق.</li>
+<li>لا تُحفّز القيء إلا بتعليمات طبية.</li></ul></div>
+</section>
+
+<section id="t-tips" hidden>
+<h2>إرشادات عملية في الظروف الصعبة</h2>
+<div class="card"><b>🛡️ مكافحة بلا مبيدات أو بأقلّها</b><ul>
+<li>شباك على فتحات البيوت البلاستيكية ضد الذبابة البيضاء وحافرة الطماطم.</li>
+<li>مصائد لاصقة صفراء للذبابة البيضاء والمنّ، ومصائد فرمونية لحافرة الطماطم.</li>
+<li>ازرع بذوراً وشتلات سليمة، وأزل النباتات المصابة وبقاياها فوراً واحرقها أو ادفنها بعيداً.</li>
+<li>صابون زراعي أو زيوت معتمدة ضد المنّ والعنكبوت والذبابة البيضاء حسب الملصق.</li>
+<li>تناوب المحاصيل ولا تزرع نفس العائلة في نفس الأرض موسمين متتاليين.</li></ul></div>
+<div class="card"><b>💧 توفير الماء وحماية التربة</b><ul>
+<li>الري بالتنقيط صباحاً أفضل من الرش، فهو يوفر الماء ويقلل الأمراض الفطرية.</li>
+<li>غطِّ التربة بالقش أو البلاستيك لتقليل التبخر والأعشاب.</li>
+<li>إذا كانت المياه مالحة فاختر محاصيل أكثر تحملاً، واغسل التربة دورياً بري أعمق وأقل تكراراً.</li>
+<li>التشميس: تغطية التربة الرطبة بالبلاستيك الشفاف 4–6 أسابيع صيفاً يخفف النيماتودا والأمراض.</li></ul></div>
+<div class="card"><b>🔎 تفقّد حقلك</b><ul>
+<li>تجوّل في الحقل مرتين في الأسبوع وافحص أسفل الأوراق والجذور.</li>
+<li>سجّل ما تراه ومتى، فهذا يساعد المرشد على التشخيص.</li>
+<li>أبلغ المركز فوراً عن أي آفة جديدة أو انتشار غير عادي، خاصة سوسة النخيل الحمراء.</li></ul></div>
+</section>
+<section id="t-ask" hidden>
+<h2>إرشاد زراعي</h2>
+<p class="note">اكتب مشكلتك واضغط «إرسال على واتساب». تفتح المحادثة مع المرشد والرسالة جاهزة، فتضغط إرسال وتُرفق صورة واضحة للنبات.</p>
+<label for="a-crop">المحصول</label><select id="a-crop"></select>
+<label for="a-part">أين ظهرت المشكلة؟</label>
+<select id="a-part"><option>الأوراق</option><option>الساق</option><option>الجذور</option><option>الثمار</option><option>النبات كله</option></select>
+<label for="a-days">منذ متى؟</label>
+<select id="a-days"><option>اليوم</option><option>منذ 2–3 أيام</option><option>منذ أسبوع</option><option>أكثر من أسبوع</option></select>
+<label for="a-txt">صف ما تراه</label>
+<textarea id="a-txt" rows="4" placeholder="اللون، الشكل، هل انتشرت، هل رششت شيئاً…"></textarea>
+<button class="btn" id="a-wa">إرسال على واتساب</button><button class="btn sec" id="a-copy">نسخ السؤال</button>
+<p id="a-msg" class="crop" role="status"></p>
+<div class="card"><b>معلومات التواصل</b><p style="margin:6px 0 0">📍 المغازي، وسط قطاع غزة</p><p style="margin:2px 0 0">👨‍🔬 بإشراف المهندس إيهاب إسماعيل طه</p><p style="margin:2px 0 0">📞 <a id="contact" href="tel:0567172500" dir="ltr">0567172500</a></p></div>
+</section>
+<section id="t-emg" hidden>
+<h2>طوارئ المزارع</h2>
+<div class="note warn"><b>سلامتك أولاً.</b> لا تذهب إلى أرضك إذا كان الوصول غير آمن. المحصول يُعوَّض والروح لا تُعوَّض.</div>
+<div class="card"><b>⚠️ سلامة الأرض والماء</b><ul>
+<li>لا تلمس أي جسم غريب أو مشبوه في الأرض أو قرب الحقل. ابتعد عنه، وحذّر من حولك، وأبلغ الجهات المختصة (الدفاع المدني أو الجهة المحلية).</li>
+<li>لا تروِ نباتاتك بمياه المجاري أو مياه مختلطة بالركام أو من مصدر مجهول.</li>
+<li>اغسل الخضار جيداً بماء نظيف قبل الأكل، خاصة الورقيات التي تؤكل نيئة.</li></ul></div>
+<div class="card"><b>🥬 زراعة سريعة للغذاء</b>
+<div class="scroll" style="margin-top:8px"><table><thead><tr><th>المحصول</th><th>الموسم</th><th>الحصاد (يوم تقريباً)</th></tr></thead><tbody>
+<tr><td>فجل</td><td>شتاء وربيع</td><td>25–35</td></tr>
+<tr><td>جرجير</td><td>شتاء وربيع</td><td>30–40</td></tr>
+<tr><td>سبانخ وسلق</td><td>شتاء</td><td>40–60</td></tr>
+<tr><td>خس ورقي</td><td>شتاء</td><td>40–60</td></tr>
+<tr><td>بصل أخضر</td><td>شتاء وربيع</td><td>60–70</td></tr>
+<tr><td>بقدونس</td><td>معظم السنة</td><td>60–70</td></tr>
+<tr><td>كوسا</td><td>الموسم الدافئ</td><td>45–60</td></tr>
+</tbody></table></div>
+<p class="crop">الأيام تقريبية وتختلف حسب الحرارة والصنف. اختر ما يناسب الموسم الحالي.</p></div>
+<div class="card"><b>🪴 الزراعة في مساحة صغيرة</b><ul>
+<li>ازرع في أوعية أو علب أو أكياس أو صناديق، وافتح ثقوباً للتصريف في القاع.</li>
+<li>غطِّ سطح التربة بالقش أو الأوراق اليابسة ليبقى الماء أطول.</li>
+<li>الأوراق الورقية تنمو في تربة قليلة العمق وتعطي غذاءً سريعاً.</li></ul></div>
+<div class="card"><b>💧 الماء والبذور</b><ul>
+<li>اجمع ماء المطر شتاءً في أوعية نظيفة مغطاة.</li>
+<li>اسقِ قليلاً عند الجذر صباحاً أو مساءً، ولا تغرق الأوراق.</li>
+<li>احفظ بذور الأصناف المحلية السليمة في مكان جاف ومغلق، وتبادلها مع جيرانك.</li>
+<li>لا تبذر بذوراً مصابة أو متعفنة.</li></ul></div>
+<div class="card" style="border-color:var(--red)"><b>📝 إبلاغ عن ضرر زراعي</b>
+<p class="crop">يساعد المركز على توثيق الأضرار وتحديد الاحتياج. صوّر الضرر إن كان الوصول آمناً وأرفق الصور في واتساب. لا تشارك موقعك الدقيق علناً.</p>
+<label for="e-type">نوع الضرر</label>
+<select id="e-type"><option>أرض زراعية</option><option>بيت بلاستيكي</option><option>أشجار</option><option>بئر أو مصدر مياه</option><option>شبكة ري</option><option>معدات</option><option>بذور أو أسمدة</option><option>أخرى</option></select>
+<label for="e-area">المساحة التقريبية (دونم)</label><input class="f" id="e-area" type="number" min="0" step="0.1" inputmode="decimal">
+<label for="e-txt">الوصف</label><textarea id="e-txt" rows="3" placeholder="ماذا حدث وما الذي تحتاجه؟"></textarea>
+<button class="btn" id="e-wa" type="button">إرسال على واتساب</button><button class="btn sec" id="e-copy" type="button">نسخ الرسالة</button>
+<p id="e-msg" class="crop" role="status"></p></div>
+<p class="note">الدليل (المشاكل والتقويم والسلامة والطوارئ) يعمل بدون إنترنت بعد أن تفتح التطبيق مرة واحدة باتصال.</p>
+</section>
+<section id="t-small" hidden>
+<h2>الزراعة في المساحات الضيقة</h2>
+<div class="note">حتى مساحة صغيرة قرب الخيمة أو على السطح تعطي عائلتك خضاراً طازجة خلال أسابيع قليلة. ابدأ بوعاءين أو ثلاثة وتوسّع بالتدريج.</div>
+<div class="card"><b>🪣 الأوعية المناسبة</b><ul>
+<li>أكياس قوية، جرادل، علب زيت أو مياه كبيرة مقطوعة من الأعلى، صناديق خشبية أو بلاستيكية.</li>
+<li>عمق 15–20 سم يكفي لمعظم الورقيات.</li>
+<li>افتح 4–5 ثقوب للتصريف في القاع، وارفع الوعاء عن الأرض بحجرين أو لوح حتى يخرج الماء الزائد.</li>
+<li>لا تستخدم أوعية كانت فيها مبيدات أو وقود أو مواد كيماوية.</li></ul></div>
+<div class="card"><b>🌱 التربة</b><ul>
+<li>استخدم تربة نظيفة من مكان بعيد عن الركام والمجاري ومكبات النفايات.</li>
+<li>إن لم تتوفر تربة نظيفة فاشترِ كيس تربة زراعية أو بيتموس، فهي أسلم من تربة مشكوك فيها.</li>
+<li>اخلط التربة مع سماد عضوي متحلل بنسبة تقريبية 3 أجزاء تربة إلى جزء سماد.</li>
+<li>لا تستعمل روثاً طازجاً، فقد يحرق الجذور وينقل الجراثيم. اتركه يتحلل أسابيع.</li></ul></div>
+<div class="card"><b>🥬 محاصيل مناسبة للوعاء</b>
+<div class="scroll" style="margin-top:8px"><table><thead><tr><th>المحصول</th><th>عمق الوعاء (سم)</th><th>المسافة (سم)</th><th>الحصاد (يوم)</th></tr></thead><tbody>
+<tr><td>فجل</td><td>15</td><td>3–5</td><td>25–35</td></tr>
+<tr><td>جرجير</td><td>15</td><td>5</td><td>30–40</td></tr>
+<tr><td>بصل أخضر</td><td>15–20</td><td>5</td><td>60–70</td></tr>
+<tr><td>سبانخ</td><td>20</td><td>8–10</td><td>40–60</td></tr>
+<tr><td>سلق</td><td>25</td><td>15</td><td>50–60</td></tr>
+<tr><td>خس ورقي</td><td>15–20</td><td>15</td><td>40–60</td></tr>
+<tr><td>بقدونس</td><td>20</td><td>10</td><td>60–70</td></tr>
+<tr><td>نعنع (بالعقل)</td><td>20</td><td>15</td><td>30–45</td></tr>
+</tbody></table></div>
+<p class="crop">الأيام تقريبية وتختلف حسب الحرارة والصنف. هذه المحاصيل تناسب الشتاء والربيع.</p>
+<ul>
+<li>الجرجير والسبانخ والسلق: اقطف الأوراق الخارجية فقط، فتنمو أوراق جديدة وتستمر أسابيع.</li>
+<li>البصل الأخضر المشتري: ازرع الجزء الأبيض مع الجذور، فينمو من جديد خلال أسابيع.</li>
+<li>النعنع: انقل عقلة ساق في ماء حتى تجذّر ثم ازرعها، وضعه في وعاء وحده لأنه ينتشر.</li>
+<li>في الموسم الدافئ: بندورة كرزية تحتاج وعاء كبيراً بحجم 20 لتراً على الأقل.</li></ul></div>
+<h2 style="margin-top:18px">المحاصيل الأسرع</h2>
+
+<details><summary><div style="flex:1"><b>🌱 الفجل</b><div class="crop">الأسرع: 25–35 يوماً</div></div><span class="tag">أسرع</span></summary><div class="body">
+<h4>كيف تزرعه</h4><ul>
+<li>عمق الوعاء 15 سم. ضع البذرة على عمق 1 سم تقريباً.</li>
+<li>بعد الإنبات خفّف النباتات لتصبح المسافة 4–5 سم.</li>
+<li>الري منتظم وخفيف، فالعطش يجعله خشبياً لاذعاً.</li></ul>
+<h4>نصيحة</h4><p>اقلعه حين يكبر قليلاً ولا تتركه طويلاً، وازرع دفعة جديدة كل أسبوع. الأفضل في الشتاء والربيع.</p></div></details>
+
+<details><summary><div style="flex:1"><b>🥬 الجرجير</b><div class="crop">30–40 يوماً، وأوراق صغيرة بعد 3 أسابيع</div></div><span class="tag">متجدد</span></summary><div class="body">
+<h4>كيف تزرعه</h4><ul>
+<li>عمق الوعاء 12–15 سم. انثر البذور على سطح التربة وغطّها بطبقة رقيقة جداً (نصف سم).</li>
+<li>خفّف النباتات إلى 5 سم تقريباً.</li>
+<li>يحب الري المنتظم وشمساً معتدلة.</li></ul>
+<h4>نصيحة</h4><p>اقطف الأوراق الخارجية وأبقِ القلب، فيعطيك أوراقاً جديدة مراراً. في الحر يصبح مراً ويزهر، فازرعه في الأيام الباردة.</p></div></details>
+
+<details><summary><div style="flex:1"><b>🧅 البصل الأخضر</b><div class="crop">أسبوعان بإعادة الزراعة، أو 60–70 يوماً من البذرة</div></div><span class="tag">سهل</span></summary><div class="body">
+<h4>كيف تزرعه</h4><ul>
+<li>الأسرع: خذ حزمة بصل أخضر، واقطع الأخضر واترك 3 سم من الجزء الأبيض مع الجذور، وازرعه في الوعاء أو ضعه في كوب ماء. يعود الأخضر خلال نحو أسبوعين.</li>
+<li>من البذرة: عمق الوعاء 15 سم، وعمق البذرة 1 سم، والمسافة 3–5 سم.</li></ul>
+<h4>نصيحة</h4><p>اقطف الأخضر من الأعلى وأبقِ الجزء الأبيض في التربة، فيعيد النمو. غيّر ماء الكوب كل يومين إن زرعته في الماء.</p></div></details>
+
+<details><summary><div style="flex:1"><b>🥗 السبانخ (والسلق)</b><div class="crop">40–60 يوماً، وأوراق صغيرة بعد 30 يوماً</div></div><span class="tag">مغذٍّ</span></summary><div class="body">
+<h4>كيف تزرعه</h4><ul>
+<li>عمق الوعاء 15–20 سم. نقع البذور ليلة يساعد على الإنبات.</li>
+<li>عمق البذرة 1–2 سم، والمسافة 8–10 سم بعد التخفيف.</li>
+<li>يحب الطقس البارد وشمساً خفيفة، ويتحمل ظلاً جزئياً.</li></ul>
+<h4>نصيحة</h4><p>اقطف الأوراق الخارجية فقط. إن كان الجو دافئاً فجرّب السلق، فهو أكثر تحملاً للحرارة.</p></div></details>
+
+<div class="card" style="margin-top:12px"><b>🌿 أوراق صغيرة خلال أسبوعين (ميكروجرين)</b><ul>
+<li>ازرع البذور بكثافة في صينية أو علبة فيها تربة بعمق 3–5 سم، وأبقِها رطبة.</li>
+<li>تُقطف بعد 7–14 يوماً حين تظهر الورقتان الأوليان، بمقص فوق التربة.</li>
+<li>يصلح الفجل والجرجير والحلبة والعدس والقمح.</li>
+<li><b>مهم:</b> لا تأكل نباتات خرجت من بذور ملونة بالوردي أو الأزرق، فهي معالجة بمبيد. استعمل بذور غذاء غير معالجة.</li></ul></div>
+
+<div class="card"><b>📆 خطة بسيطة لتحصد كل أسبوع</b><ul>
+<li>ازرع كل 10 أيام دفعة جديدة من الفجل والجرجير في وعاء مختلف.</li>
+<li>بعد شهر تبدأ الدفعة الأولى بالنضج، وتتتابع الدفعات فيكون عندك طعام طازج باستمرار.</li>
+<li>ازرع بذوراً قليلة ثم «خفّف» النباتات المتزاحمة، فالنبات المزدحم لا ينمو جيداً.</li></ul></div>
+<div class="card"><b>⛺ حول الخيمة وعلى الأسطح</b><ul>
+<li>الورقيات تكفيها 4 ساعات شمس تقريباً في اليوم، فاختر أفضل ركن مشمس.</li>
+<li>الحديقة الرأسية: علّق أكياساً أو علباً مثقوبة على حبل أو سلك أو جدار، فتوفر مساحة الأرض.</li>
+<li>ضع الأوعية بعيداً عن مداخل الخيمة وممرات الناس، وثبّتها حتى لا تقع مع الريح.</li>
+<li>في الحر الشديد ظلّل النباتات بقماش أو قش.</li></ul></div>
+<div class="card"><b>💧 ري بأقل ماء</b><ul>
+<li>اسقِ عند الجذر صباحاً أو مساءً بكميات صغيرة، ولا تُغرق الأوراق.</li>
+<li>اثقب زجاجة بلاستيكية في الغطاء، واملأها بالماء واغرسها مقلوبة بجانب النبات، فتسقيه ببطء.</li>
+<li>غطِّ سطح التربة بقش أو أوراق يابسة لتقليل التبخر.</li>
+<li>أعد استخدام ماء غسل الخضار النظيف، ولا تستخدم ماء فيه صابون أو ملح.</li>
+<li>اجمع ماء المطر في أوعية نظيفة مغطاة.</li></ul></div>
+<div class="card"><b>♻️ سماد مجاني</b><ul>
+<li>قشور الخضار والفواكه المتحللة، وقشر البيض المطحون.</li>
+<li>ضع طبقة رقيقة فقط حول النبات وغطِّها بالتراب.</li>
+<li>اغسل يديك جيداً بعد التعامل مع السماد والتربة.</li></ul></div>
+<div class="card"><b>🔎 مشاكل شائعة</b><ul>
+<li>اصفرار الأوراق السفلية: غالباً ماء زائد أو نقص سماد. قلّل الري وأضف قليلاً من السماد المتحلل.</li>
+<li>ذبول رغم الري: افحص التصريف، فقد يكون الماء محبوساً في الوعاء.</li>
+<li>حشرات صغيرة: انزعها باليد أو اغسلها بالماء، وافصل النبات المصاب عن غيره.</li></ul></div>
+<a class="btn" target="_blank" rel="noopener" href="https://wa.me/972592269324?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D8%A9%20%D9%81%D9%8A%20%D9%85%D8%B3%D8%A7%D8%AD%D8%A9%20%D8%B5%D8%BA%D9%8A%D8%B1%D8%A9%20%28%D8%AE%D9%8A%D9%85%D8%A9%20%D8%A3%D9%88%20%D8%B3%D8%B7%D8%AD%20%D8%A3%D9%88%20%D8%A3%D9%83%D9%8A%D8%A7%D8%B3%29">اسأل المرشد عن زراعتك على واتساب</a>
+</section>
+<section id="t-fields" hidden>
+<h2>حقولي والقمر الصناعي</h2>
+<div class="stat"><div><b id="s-n">0</b>عدد الحقول</div><div><b id="s-a">0</b>المساحة (دونم)</div><div><b id="s-c">0</b>أنواع المحاصيل</div><div><b id="s-p">0</b>عدد النباتات والأشجار</div></div>
+<div id="map" role="application" aria-label="خريطة القمر الصناعي"></div>
+<p class="crop">صور القمر الصناعي أساسية وقد لا تكون حديثة. اضغط «ابدأ الرسم» ثم اضغط على زوايا حقلك.</p>
+<div class="row"><button class="btn sec" id="f-start" type="button">ابدأ الرسم</button><button class="btn sec" id="f-undo" type="button">تراجع</button><button class="btn sec" id="f-clear" type="button">مسح</button></div>
+<div class="card" style="margin-top:12px">
+<label for="fname">اسم الحقل</label><input class="f" id="fname" placeholder="مثال: أرض الزيتون الشرقية">
+<label for="fc">المحصول</label><select id="fc"></select>
+<div class="row"><div><label for="fr">المسافة بين الخطوط (م)</label><input class="f" id="fr" type="number" min="0" step="0.1" inputmode="decimal"></div><div><label for="fp">بين النباتات (م)</label><input class="f" id="fp" type="number" min="0" step="0.1" inputmode="decimal"></div></div>
+<label for="fm">العدد الفعلي إن عرفته (اختياري)</label><input class="f" id="fm" type="number" min="0" inputmode="numeric">
+<p style="margin:10px 0 0">المساحة: <b id="fa">0</b> دونم، العدد التقديري: <b id="fn">—</b></p>
+<button class="btn" id="f-save" type="button">حفظ الحقل</button><p id="f-st" class="crop" role="status"></p></div>
+<div id="flist"></div>
+</section>
+<section id="t-ai" hidden>
+<h2>المساعد الزراعي الذكي</h2>
+<div class="note"><b>المساعد الذكي مغلق حالياً.</b> لأي سؤال زراعي أرسل رسالتك على واتساب وسيجيبك المرشد.</div>
+<a class="btn" target="_blank" rel="noopener" href="https://wa.me/972592269324?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%81%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B2%D8%B1%D8%A7%D8%B9%D9%8A">إرسال سؤالك على واتساب</a>
+<div hidden>
+<div id="chat"></div>
+<textarea id="ai-q" rows="2" placeholder="اكتب سؤالك…" aria-label="سؤالك"></textarea>
+<div class="row"><label class="btn sec" for="ai-img">📷 إرفاق صورة</label><input id="ai-img" type="file" accept="image/*" hidden><button class="btn" id="ai-go" type="button">إرسال</button></div>
+<p id="ai-st" class="crop" role="status"></p>
+</section>
+<section id="t-acct" hidden>
+<h2>حسابي</h2>
+<div class="card"><b id="ac-name"></b><div class="crop" id="ac-ph" dir="ltr" style="text-align:right"></div></div>
+<div class="card"><label for="ac-tw">البلدة أو المنطقة</label><input class="f" id="ac-tw"><label for="ac-crop">المحصول الرئيسي</label><select id="ac-crop"></select><button class="btn" id="ac-save" type="button">حفظ التعديلات</button></div>
+<div class="card"><label for="ac-pw">كلمة مرور جديدة</label><input class="f" id="ac-pw" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل"><button class="btn sec" id="ac-pws" type="button">تغيير كلمة المرور</button><p id="ac-st" class="crop" role="status"></p></div>
+<button class="btn sec" id="ac-out" type="button">تسجيل الخروج</button>
+</section>
+<section id="t-shop" hidden>
+<h2>منتجات المركز</h2>
+<input id="sq" class="search" type="search" placeholder="ابحث عن منتج…" aria-label="بحث عن منتج">
+<select id="scat" style="margin-top:8px" aria-label="الفئة"></select>
+<div id="adm" hidden class="card" style="margin-top:12px;border-color:var(--leaf)">
+<b id="adm-t">إدارة المنتجات: إضافة منتج</b>
+<label for="pn">اسم المنتج</label><input class="f" id="pn">
+<label for="pc">الفئة</label><select id="pc"></select>
+<label for="pp">السعر بالشيكل (اتركه فارغاً إن لم يُحدَّد)</label><input class="f" id="pp" type="number" min="0" step="0.5" inputmode="decimal">
+<label for="pd">الوصف</label><textarea id="pd" rows="3"></textarea>
+<label class="btn sec" for="pi">📷 صورة المنتج</label><input id="pi" type="file" accept="image/*" hidden>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pa" checked> متوفر الآن</label>
+<button class="btn" id="p-save" type="button">حفظ المنتج</button><button class="btn sec" id="p-cancel" type="button" hidden>إلغاء التعديل</button><p id="p-st" class="crop" role="status"></p></div>
+<div id="plist" style="margin-top:12px"></div>
+</section>
+</main>
+
+<nav role="tablist" aria-label="التنقل">
+<button role="tab" aria-selected="true" data-t="pests"><span>🐛</span>المشاكل</button>
+<button role="tab" aria-selected="false" data-t="emg"><span>🆘</span>الطوارئ</button><button role="tab" aria-selected="false" data-t="small"><span>🪴</span>زراعة صغيرة</button>
+<button role="tab" aria-selected="false" data-t="cal"><span>📅</span>التقويم</button>
+<button role="tab" aria-selected="false" data-t="safe"><span>🧤</span>السلامة</button>
+<button role="tab" aria-selected="false" data-t="tips"><span>💡</span>إرشادات</button>
+<button role="tab" aria-selected="false" data-t="shop"><span>🛒</span>المنتجات</button>
+<button role="tab" aria-selected="false" data-t="ask"><span>💬</span>إرشاد</button>
+<button role="tab" aria-selected="false" data-t="fields"><span>🛰️</span>حقولي</button>
+<button role="tab" aria-selected="false" data-t="ai"><span>🤖</span>الذكاء</button>
+<button role="tab" aria-selected="false" data-t="acct"><span>👤</span>حسابي</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="center.js"></script>
+</body>
+</html>
